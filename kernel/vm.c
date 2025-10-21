@@ -432,3 +432,28 @@ copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
     return -1;
   }
 }
+
+
+// Lab3_1: print pagetable
+// 辅助函数，递归打印页表
+void vmprint_recursive(pagetable_t pagetable, int level) {
+  for (int i = 0; i < 512; i++) {
+    pte_t pte = pagetable[i];
+    if (pte & PTE_V) {
+      for (int j = 0; j < level; j++) {
+        printf(".. ");
+      }
+      printf("..%d: pte %p pa %p\n", i, pte, PTE2PA(pte));
+      if (level < 2) {
+        uint64 child_pa = PTE2PA(pte);
+        vmprint_recursive((pagetable_t)child_pa, level + 1);
+      }
+    }
+  }
+}
+
+// 主打印函数
+void vmprint(pagetable_t pagetable) {
+  printf("page table %p\n", pagetable);
+  vmprint_recursive(pagetable, 0);
+}
